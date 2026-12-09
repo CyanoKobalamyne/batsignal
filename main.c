@@ -55,6 +55,7 @@ Options:\n\
                    (default: 2)\n\
     -f LEVEL       full battery LEVEL\n\
                    (default: disabled)\n\
+    -q             show battery full notification once\n\
     -p             show message when battery begins charging/discharging\n\
     -W MESSAGE     show MESSAGE when battery is at warning level\n\
     -C MESSAGE     show MESSAGE when battery is at critical level\n\
@@ -105,6 +106,7 @@ int main(int argc, char *argv[])
     .battery_required = true,
     .show_notifications = true,
     .show_charging_msg = false,
+    .show_battery_full_once = false,
     .help = false,
     .version = false,
     .battery_names = NULL,
@@ -229,7 +231,9 @@ int main(int argc, char *argv[])
         notify(config.chargingmsg, NOTIFY_URGENCY_NORMAL, battery);
 
       } else {
-        battery.state = STATE_AC;
+        if (!config.show_battery_full_once || battery.state != STATE_FULL) {
+          battery.state = STATE_AC;
+        }
         close_notification();
       }
     }
